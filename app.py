@@ -14,7 +14,7 @@ def build_dispatcher() -> NotificationDispatcher:
 
 
 def sender_name() -> str:
-    return os.environ["CAMPUS_SENDER"]
+    return os.environ.get("CAMPUS_SENDER") or "Campus Events"
 
 
 if __name__ == "__main__":
