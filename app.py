@@ -1,4 +1,6 @@
 """Composition root: the only place that knows which channels exist."""
+import os
+
 from notifications.dispatcher import NotificationDispatcher
 from notifications.email_channel import EmailChannel
 from notifications.push_channel import PushChannel
@@ -7,17 +9,16 @@ from notifications.whatsapp_channel import WhatsAppChannel
 
 
 def build_dispatcher() -> NotificationDispatcher:
-    """Create a dispatcher with the four channels this application uses.
-
-    Returns:
-        A NotificationDispatcher that tries email, SMS, push and WhatsApp.
-    """
     return NotificationDispatcher([EmailChannel(), SMSChannel(), PushChannel(),
                                    WhatsAppChannel()])
 
 
+def sender_name() -> str:
+    return os.environ["CAMPUS_SENDER"]
+
+
 if __name__ == "__main__":
     dispatcher = build_dispatcher()
-    for result in dispatcher.notify("student@campus.example",
-                                    "Tech Fest starts at 10:00"):
+    message = f"{sender_name()}: Tech Fest starts at 10:00"
+    for result in dispatcher.notify("student@campus.example", message):
         print(result)
