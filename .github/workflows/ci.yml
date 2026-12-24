@@ -23,16 +23,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: Build the AI draft and the hardened image
-        run: |
-          docker build -f Dockerfile.draft -t app:draft .
-          docker build -f Dockerfile -t app:hardened .
+      - name: Build the hardened image
+        run: docker build -t app:hardened .
       - name: Which user does a running container use?
         run: |
-          docker run -d --name draft app:draft sleep 60
+          docker run -d --name base python:3.14-slim-trixie sleep 60
           docker run -d --name hardened app:hardened sleep 60
-          echo "draft:    $(docker exec draft id)"
-          echo "hardened: $(docker exec hardened id)"
+          echo "base image: $(docker exec base id)"
+          echo "hardened:   $(docker exec hardened id)"
           test "$(docker exec hardened id -u)" != "0"
       - name: Run the app in the hardened image
         run: docker run --rm app:hardened
