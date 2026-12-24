@@ -1,0 +1,38 @@
+name: CI
+
+on: [push]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Run tests
+        run: python -m pytest -v
+
+  container:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build the AI draft and the hardened image
+        run: |
+          docker build -f Dockerfile.draft -t app:draft .
+          docker build -f Dockerfile -t app:hardened .
+      - name: Which user does a running container use?
+        run: |
+          docker run -d --name draft app:draft sleep 60
+          docker run -d --name hardened app:hardened sleep 60
+          echo "draft:    $(docker exec draft id)"
+          echo "hardened: $(docker exec hardened id)"
+          test "$(docker exec hardened id -u)" != "0"
+      - name: Run the app in the hardened image
+        run: docker run --rm app:hardened
